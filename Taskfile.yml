@@ -1,7 +1,7 @@
 ---
 version: "3"
 
-silent: true
+silent: false
 
 includes:
   c: '{{ if eq .CI "true" }}https://raw.githubusercontent.com/standardloop/taskfiles/refs/heads/main/c.yml{{ else }}../taskfiles/c.yml{{ end }}'
@@ -27,7 +27,7 @@ tasks:
   default:
     desc: "Builds and runs the test program."
     cmds:
-      - task: test
+      - task: test:build
 
   dependencies:
     desc: "Downloads C program dependencies."
@@ -86,6 +86,22 @@ tasks:
     desc: "Formats the C code with the `.clang-format` file."
     deps:
       - c:fmt
+
+  lint:
+    silent: true
+    deps:
+      - gen:compilecommands
+    cmds:
+      - task: c:lint
+
+  gen:compilecommands:
+    desc: Generates compile_commands.json
+    silent: true
+    cmds:
+      - rm test
+      - bear -- task test:build
+    generates:
+      - compile_commands.json
 
   docs:
     desc: "Generate docs/index.md and the task list in README.md"
